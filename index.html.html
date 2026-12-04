@@ -1,0 +1,377 @@
+<title>molod22</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;700;900&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one black screen, the eye centered as the focal point, hashtag + initials stacked beneath, mono status lines at the edges. */
+:root {
+  --bg: #050505;
+  --ink: #e8e8e8;
+  --dim: #6b6b6b;
+  --line: #1c1c1c;
+  --iris: #8a8a8a;
+  --display: "Unbounded", "Arial Black", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "Courier New", monospace;
+  color-scheme: dark;
+}
+html, body { height: auto; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 13px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 20px 28px;
+  overflow-x: hidden;
+}
+.screen {
+  max-width: 760px;
+  margin: 0 auto;
+  min-height: 92vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 24px;
+}
+.bar {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  color: var(--dim);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  font-size: 11px;
+}
+.rec { display: inline-flex; align-items: center; gap: 8px; }
+.rec i { width: 7px; height: 7px; border-radius: 50%; background: var(--ink); animation: pulse 1.4s steps(2) infinite; }
+@keyframes pulse { 50% { opacity: .1; } }
+
+.stage { display: grid; place-items: center; gap: 22px; }
+.eye-wrap { width: min(100%, 520px); position: relative; }
+.eye-wrap svg { width: 100%; height: auto; display: block; overflow: visible; }
+#eyeball { transform-origin: 50% 50%; transform-box: fill-box; }
+#iris-group { transition: transform .09s linear; }
+.ring { transform-origin: 200px 100px; animation: spin 40s linear infinite; }
+.ring2 { transform-origin: 200px 100px; animation: spin 26s linear infinite reverse; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.status {
+  min-height: 1.4em;
+  letter-spacing: .3em;
+  text-transform: uppercase;
+  font-size: 12px;
+  text-align: center;
+  color: var(--ink);
+}
+.status.hit { animation: shake .5s steps(6) 1; }
+@keyframes shake {
+  20% { transform: translate(-3px, 1px); } 40% { transform: translate(3px, -1px); }
+  60% { transform: translate(-2px, 0); } 80% { transform: translate(2px, 1px); }
+}
+
+.tag { text-align: center; display: grid; gap: 10px; }
+.hash {
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: clamp(2.2rem, 11vw, 5.6rem);
+  line-height: 1;
+  letter-spacing: -.02em;
+  margin: 0;
+  position: relative;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.hash::before, .hash::after {
+  content: attr(data-t);
+  position: absolute; left: 0; right: 0; top: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.hash.glitch::before { opacity: .55; color: #555; transform: translate(-4px, 1px); clip-path: inset(10% 0 55% 0); }
+.hash.glitch::after { opacity: .55; color: #999; transform: translate(4px, -1px); clip-path: inset(60% 0 8% 0); }
+.hash a { color: inherit; text-decoration: none; display: inline-block; transition: color .15s, letter-spacing .15s; }
+.hash a:hover { color: #ffffff; letter-spacing: .01em; }
+.hash a:focus-visible { outline: 2px solid var(--ink); outline-offset: 6px; }
+.initials {
+  font-family: var(--display);
+  font-weight: 300;
+  letter-spacing: .6em;
+  padding-left: .6em;
+  color: var(--dim);
+  font-size: clamp(.8rem, 3.2vw, 1.05rem);
+  text-transform: uppercase;
+}
+.scene-wrap { display: grid; gap: 10px; }
+.scene-label { color: var(--dim); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; }
+#scene { display: block; width: 100%; border: 1px solid var(--line); background: #030303; }
+.foot {
+  display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  color: var(--dim); font-size: 11px; letter-spacing: .12em; text-transform: uppercase;
+  border-top: 1px solid var(--line); padding-top: 14px;
+}
+.noise {
+  position: fixed; inset: 0; pointer-events: none; z-index: 5; opacity: .05;
+  background-image: repeating-linear-gradient(0deg, #fff 0 1px, transparent 1px 3px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ring, .ring2, .rec i, .status.hit { animation: none; }
+  #iris-group { transition: none; }
+}
+</style>
+
+<div class="noise" aria-hidden="true"></div>
+<main class="screen">
+  <div class="bar">
+    <span class="rec"><i></i>ПРЯМОЙ ЭФИР</span>
+    <span id="clock">--:--:--</span>
+  </div>
+
+  <section class="stage">
+    <div class="eye-wrap">
+      <svg viewBox="0 0 400 200" role="img" aria-label="Глаз следит за вами">
+        <defs>
+          <radialGradient id="irisG" cx="50%" cy="50%" r="50%">
+            <stop offset="0" stop-color="#111"/>
+            <stop offset=".35" stop-color="#2b2b2b"/>
+            <stop offset=".75" stop-color="#8a8a8a"/>
+            <stop offset="1" stop-color="#3a3a3a"/>
+          </radialGradient>
+          <radialGradient id="scleraG" cx="50%" cy="50%" r="60%">
+            <stop offset="0" stop-color="#d9d9d9"/>
+            <stop offset=".7" stop-color="#9c9c9c"/>
+            <stop offset="1" stop-color="#2a2a2a"/>
+          </radialGradient>
+          <clipPath id="eyeClip">
+            <path d="M12 100 Q200 -28 388 100 Q200 228 12 100 Z"/>
+          </clipPath>
+        </defs>
+
+        <g class="ring" fill="none" stroke="#2a2a2a" stroke-width="1">
+          <circle cx="200" cy="100" r="150" stroke-dasharray="2 8"/>
+        </g>
+        <g class="ring2" fill="none" stroke="#3a3a3a" stroke-width="1">
+          <circle cx="200" cy="100" r="172" stroke-dasharray="30 14 4 14"/>
+        </g>
+
+        <g id="eyeball">
+          <path d="M12 100 Q200 -28 388 100 Q200 228 12 100 Z" fill="url(#scleraG)" stroke="#e8e8e8" stroke-width="2"/>
+          <g clip-path="url(#eyeClip)">
+            <g id="iris-group">
+              <circle cx="200" cy="100" r="56" fill="url(#irisG)"/>
+              <g stroke="#0b0b0b" stroke-width="1" opacity=".7" id="rays"></g>
+              <circle cx="200" cy="100" r="56" fill="none" stroke="#000" stroke-width="3"/>
+              <circle id="pupil" cx="200" cy="100" r="22" fill="#000"/>
+              <circle cx="184" cy="84" r="7" fill="#fff" opacity=".85"/>
+              <circle cx="214" cy="116" r="3" fill="#fff" opacity=".4"/>
+            </g>
+            <path d="M12 100 Q200 -28 388 100 L388 -40 L12 -40 Z" fill="#000" opacity=".28"/>
+          </g>
+          <path d="M12 100 Q200 -28 388 100" fill="none" stroke="#000" stroke-width="5" opacity=".6"/>
+        </g>
+      </svg>
+    </div>
+    <div class="status" id="status" aria-live="polite">СКАНИРОВАНИЕ…</div>
+  </section>
+
+  <section class="tag">
+    <h1 class="hash" id="hash" data-t="#molod22"><a href="https://t.me/molod22lol" target="_blank" rel="noopener noreferrer">#molod22</a></h1>
+    <div class="initials">M · 2 2</div>
+  </section>
+
+  <section class="scene-wrap">
+    <div class="scene-label">// heart.render(); stars.twinkle(); trees.grow();</div>
+    <canvas id="scene" role="img" aria-label="Чёрное сердце, звёзды и деревья из символов кода"></canvas>
+  </section>
+
+  <div class="foot">
+    <span>объект: вы</span>
+    <span id="coords">x 0 · y 0</span>
+    <span>статус: замечен</span>
+  </div>
+</main>
+
+<script>
+(function () {
+  var svgNS = "http://www.w3.org/2000/svg";
+  var rays = document.getElementById("rays");
+  for (var i = 0; i < 48; i++) {
+    var a = (i / 48) * Math.PI * 2;
+    var l = document.createElementNS(svgNS, "line");
+    l.setAttribute("x1", 200 + Math.cos(a) * 24);
+    l.setAttribute("y1", 100 + Math.sin(a) * 24);
+    l.setAttribute("x2", 200 + Math.cos(a) * 55);
+    l.setAttribute("y2", 100 + Math.sin(a) * 55);
+    rays.appendChild(l);
+  }
+
+  var group = document.getElementById("iris-group");
+  var pupil = document.getElementById("pupil");
+  var eyeball = document.getElementById("eyeball");
+  var status = document.getElementById("status");
+  var hash = document.getElementById("hash");
+  var coords = document.getElementById("coords");
+  var svg = document.querySelector(".eye-wrap svg");
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function look(px, py) {
+    var r = svg.getBoundingClientRect();
+    var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    var dx = px - cx, dy = py - cy;
+    var d = Math.sqrt(dx * dx + dy * dy) || 1;
+    var k = Math.min(1, d / (r.width * 0.45));
+    var mx = (dx / d) * 62 * k, my = (dy / d) * 24 * k;
+    group.style.transform = "translate(" + mx.toFixed(1) + "px," + my.toFixed(1) + "px)";
+    var close = Math.max(0, 1 - d / (r.width * 0.6));
+    pupil.setAttribute("r", (22 + close * 9).toFixed(1));
+    coords.textContent = "x " + Math.round(px) + " · y " + Math.round(py);
+  }
+  window.addEventListener("pointermove", function (e) { look(e.clientX, e.clientY); });
+  window.addEventListener("touchmove", function (e) {
+    var t = e.touches[0]; if (t) look(t.clientX, t.clientY);
+  }, { passive: true });
+
+  function blink() {
+    if (reduce) return;
+    eyeball.style.transition = "transform .09s ease-in";
+    eyeball.style.transform = "scaleY(0.06)";
+    setTimeout(function () {
+      eyeball.style.transition = "transform .14s ease-out";
+      eyeball.style.transform = "scaleY(1)";
+    }, 110);
+  }
+  (function loop() {
+    setTimeout(function () { blink(); loop(); }, 2200 + Math.random() * 3600);
+  })();
+
+  function glitch() {
+    hash.classList.add("glitch");
+    setTimeout(function () { hash.classList.remove("glitch"); }, 140);
+  }
+  (function gl() {
+    setTimeout(function () { glitch(); gl(); }, 2500 + Math.random() * 4000);
+  })();
+
+  var seq = [
+    "СКАНИРОВАНИЕ…",
+    "ЦЕЛЬ НАЙДЕНА",
+    "ВЫ ОБНАРУЖЕНЫ",
+    "МЫ ВАС ВИДИМ"
+  ];
+  var n = 0;
+  function step() {
+    status.textContent = seq[n];
+    if (n >= 2) {
+      status.classList.remove("hit");
+      void status.offsetWidth;
+      status.classList.add("hit");
+      glitch();
+    }
+    n = (n + 1) % seq.length;
+    setTimeout(step, n === 3 ? 2600 : 1500);
+  }
+  if (reduce) { status.textContent = "ВЫ ОБНАРУЖЕНЫ"; } else { setTimeout(step, 1400); }
+
+  var clock = document.getElementById("clock");
+  function tick() {
+    var d = new Date(), p = function (x) { return String(x).padStart(2, "0"); };
+    clock.textContent = p(d.getHours()) + ":" + p(d.getMinutes()) + ":" + p(d.getSeconds());
+  }
+  tick(); setInterval(tick, 1000);
+
+  /* code-style scene: black heart, stars, trees made of code characters */
+  var cv = document.getElementById("scene");
+  var ctx = cv.getContext("2d");
+  var CH = "01{}<>/;=()[]";
+  var sw = 0, sh = 0, cell = 12, cw = 7, rh = 14, cols = 0, rows = 0, dpr = 1;
+  function rnd(i) { var x = Math.sin(i * 127.1) * 43758.5453; return x - Math.floor(x); }
+  function pick(i) { return CH.charAt(Math.floor(rnd(i) * CH.length)); }
+
+  function setup() {
+    sw = cv.parentNode.clientWidth;
+    sh = sw < 420 ? 300 : 400;
+    dpr = window.devicePixelRatio || 1;
+    cell = sw < 420 ? 10 : 12;
+    cw = cell * 0.62; rh = cell * 1.25;
+    cols = Math.floor(sw / cw); rows = Math.floor(sh / rh);
+    cv.width = Math.round(sw * dpr); cv.height = Math.round(sh * dpr);
+    cv.style.height = sh + "px";
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function heartF(x, y) {
+    var a = x * x + y * y - 1;
+    return a * a * a - x * x * y * y * y;
+  }
+
+  function drawScene(t) {
+    ctx.clearRect(0, 0, sw, sh);
+    ctx.font = cell + "px 'JetBrains Mono', ui-monospace, monospace";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+
+    // stars
+    var star = ["*", "+", ".", "*"];
+    for (var i = 0; i < 70; i++) {
+      var c = Math.floor(rnd(i + 1) * cols), r = Math.floor(rnd(i + 200) * rows * 0.5);
+      var tw = 0.5 + 0.5 * Math.sin(t * (0.8 + rnd(i + 9) * 2) + rnd(i + 50) * 6.28);
+      var g = Math.round(60 + tw * 170);
+      ctx.fillStyle = "rgb(" + g + "," + g + "," + g + ")";
+      ctx.fillText(star[i % 4], (c + 0.5) * cw, (r + 0.5) * rh);
+    }
+
+    // heart
+    var R = Math.min(sw * 0.27, sh * 0.32) * (1 + 0.04 * Math.sin(t * 3));
+    var cxp = sw / 2, cyp = sh * 0.46;
+    for (var r2 = 0; r2 < rows; r2++) {
+      for (var c2 = 0; c2 < cols; c2++) {
+        var px = (c2 + 0.5) * cw - cxp, py = (r2 + 0.5) * rh - cyp;
+        var x = px / R, y = -py / R;
+        if (x < -1.4 || x > 1.4 || y < -1.2 || y > 1.5) continue;
+        if (heartF(x, y) <= 0) {
+          var edge = heartF(x * 1.13, y * 1.13) > 0;
+          ctx.fillStyle = edge ? "#cfcfcf" : "#1d1d1d";
+          ctx.fillText(pick(c2 * 31 + r2 * 17 + (edge ? 0 : Math.floor(t * 2))), (c2 + 0.5) * cw, (r2 + 0.5) * rh);
+        }
+      }
+    }
+    ctx.fillStyle = "#5a5a5a";
+    ctx.fillText("molod22.exe", cxp, cyp - R * 0.05);
+
+    // trees
+    var base = rows - 3;
+    var spots = [[0.07, 9], [0.17, 7], [0.29, 5], [0.71, 5], [0.83, 7], [0.93, 9]];
+    for (var s = 0; s < spots.length; s++) {
+      var tc = Math.floor(cols * spots[s][0]), th = spots[s][1];
+      for (var rr = 0; rr < th; rr++) {
+        var half = rr + 1, row = base - th + rr;
+        for (var k = -half; k <= half; k++) {
+          var edgeT = (k === -half || k === half);
+          var ch = k === -half ? "/" : (k === half ? "\\" : pick(s * 997 + rr * 41 + k * 7 + 3));
+          ctx.fillStyle = edgeT ? "#9a9a9a" : "#3a3a3a";
+          ctx.fillText(ch, (tc + k + 0.5) * cw, (row + 0.5) * rh);
+        }
+      }
+      ctx.fillStyle = "#6b6b6b";
+      ctx.fillText("||", (tc + 0.5) * cw, (base + 0.5) * rh);
+      ctx.fillText("||", (tc + 0.5) * cw, (base + 1.5) * rh);
+    }
+    ctx.fillStyle = "#2a2a2a";
+    var ground = "";
+    for (var q = 0; q < cols; q++) ground += "=";
+    ctx.textAlign = "left";
+    ctx.fillText(ground, 0, (rows - 0.5) * rh);
+    ctx.textAlign = "center";
+  }
+
+  setup();
+  window.addEventListener("resize", function () { setup(); drawScene(performance.now() / 1000); });
+  if (reduce) { drawScene(0); } else {
+    (function frame() { drawScene(performance.now() / 1000); setTimeout(frame, 70); })();
+  }
+
+  setTimeout(function () {
+    var r = svg.getBoundingClientRect();
+    look(r.left + r.width * 0.7, r.top + r.height * 0.4);
+  }, 50);
+})();
+</script>
