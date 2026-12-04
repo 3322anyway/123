@@ -1,3 +1,8 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>molod22</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;700;900&family=JetBrains+Mono:wght@400;500&display=swap">
@@ -102,6 +107,22 @@ body {
   font-size: clamp(.8rem, 3.2vw, 1.05rem);
   text-transform: uppercase;
 }
+body { margin: 0; }
+[hidden] { display: none !important; }
+.gate {
+  position: fixed; inset: 0; z-index: 20; background: #000;
+  display: grid; place-items: center; text-align: center; cursor: pointer;
+  padding: 24px; font-family: var(--mono); color: var(--ink);
+}
+.gate span { letter-spacing: .35em; text-transform: uppercase; font-size: 13px; animation: blink 1.2s steps(2) infinite; }
+@keyframes blink { 50% { opacity: .15; } }
+.snd {
+  position: fixed; z-index: 15; right: max(14px, env(safe-area-inset-right, 0px)); bottom: max(14px, env(safe-area-inset-bottom, 0px));
+  background: #0b0b0b; color: var(--ink); border: 1px solid #2a2a2a; border-radius: 0;
+  font-family: var(--mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; padding: 8px 12px; cursor: pointer;
+}
+.snd:hover { border-color: #777; }
+.snd:focus-visible, .gate:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 .scene-wrap { display: grid; gap: 10px; }
 .scene-label { color: var(--dim); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; }
 #scene { display: block; width: 100%; border: 1px solid var(--line); background: #030303; }
@@ -119,8 +140,13 @@ body {
   #iris-group { transition: none; }
 }
 </style>
+</head>
+<body>
 
 <div class="noise" aria-hidden="true"></div>
+<audio id="bgm" src="track.mp3" loop preload="auto"></audio>
+<div class="gate" id="gate" role="button" tabindex="0" aria-label="Войти на сайт со звуком"><span>нажмите, чтобы войти</span></div>
+<button class="snd" id="snd" type="button">звук: выкл</button>
 <main class="screen">
   <div class="bar">
     <span class="rec"><i></i>ПРЯМОЙ ЭФИР</span>
@@ -279,6 +305,29 @@ body {
   }
   tick(); setInterval(tick, 1000);
 
+  /* background music: browsers only allow sound after a click, so the gate starts it */
+  var gate = document.getElementById("gate");
+  var bgm = document.getElementById("bgm");
+  var snd = document.getElementById("snd");
+  function sndLabel() { snd.textContent = (!bgm.paused) ? "звук: вкл" : "звук: выкл"; }
+  function startMusic() {
+    try {
+      bgm.volume = 0.7;
+      var p = bgm.play();
+      if (p && p.then) { p.then(sndLabel).catch(sndLabel); }
+    } catch (e) { sndLabel(); }
+  }
+  function enter() { gate.hidden = true; startMusic(); }
+  gate.addEventListener("click", enter);
+  gate.addEventListener("keydown", function (e) {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); enter(); }
+  });
+  snd.addEventListener("click", function () {
+    if (bgm.paused) { startMusic(); } else { bgm.pause(); sndLabel(); }
+  });
+  bgm.addEventListener("play", sndLabel);
+  bgm.addEventListener("pause", sndLabel);
+
   /* code-style scene: black heart, stars, trees made of code characters */
   var cv = document.getElementById("scene");
   var ctx = cv.getContext("2d");
@@ -375,3 +424,6 @@ body {
   }, 50);
 })();
 </script>
+
+</body>
+</html>
